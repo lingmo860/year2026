@@ -1,0 +1,17 @@
+{
+  "id":"./",
+  "name":"年末手记 · 2026",
+  "short_name":"年末手记",
+  "description":"一条时间线，记下 2026 年那些普通又珍贵的日子。",
+  "lang":"zh-CN",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#192d3b",
+  "theme_color":"#1e3140",
+  "icons":[
+    {"src":"assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e3140">
+<meta name="description" content="从一月的海报到十二月的雪夜，翻开 2026 年，那些普通又珍贵的日子。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="年末手记">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preload" as="image" href="assets/photos/w40.webp">
+<link rel="stylesheet" href="style.css">
+<title>年末手记 · 2026</title>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="camera" viewBox="0 0 32 32"><path d="M4 9h5l2-3h9l2 3h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V12a3 3 0 0 1 2-3Z"/><circle cx="16" cy="17.5" r="6"/><path d="M25 13h.6M6 6h1.5M12.8 17a3 3 0 0 1 2.5-2.5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.4" height="6.4" rx="1.6"/><rect x="14.1" y="3.5" width="6.4" height="6.4" rx="1.6"/><rect x="3.5" y="14.1" width="6.4" height="6.4" rx="1.6"/><rect x="14.1" y="14.1" width="6.4" height="6.4" rx="1.6"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0 4v6h-6M4 14v6h6M4 10V4h6"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="3"/><path d="M3 8v10a3 3 0 0 0 3 3h10"/></symbol>
+ <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+ <symbol id="heart" viewBox="0 0 40 36"><path d="M17 30C12 24-2 9 6 6c4-2 10 5 12 10C24 6 34 0 36 6c3 8-16 23-21 26"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+</defs>
+</svg>
+
+<div id="sky" aria-hidden="true"><div class="scene"></div><div class="scene"></div><div id="tint"></div><div class="grain"></div></div>
+<header>
+ <button id="brand" aria-label="年册目录"></button>
+ <div class="tools">
+  <button class="glass circle audio" aria-label="播放背景音乐"></button>
+  <button id="menu" class="circle glass" aria-label="年册目录" aria-haspopup="dialog"><svg><use href="#grid"/></svg></button>
+ </div>
+</header>
+<div id="meter" aria-hidden="true"><i></i></div>
+<main id="scroll" tabindex="0" aria-label="2026 年末手记"></main>
+<dialog id="list" aria-label="年册目录">
+ <div class="top"><span>年册目录</span><button aria-label="关闭目录" class="circle glass close"><svg><use href="#x"/></svg></button></div>
+ <div class="list"></div>
+ <div class="offline"><span id="cacheState" role="status"></span><button id="install" hidden><svg><use href="#save"/></svg>安装年册</button></div>
+</dialog>
+<dialog id="light" aria-label="照片浏览">
+ <div class="top"><span></span><button aria-label="关闭照片" class="circle glass close"><svg><use href="#x"/></svg></button></div>
+ <div id="view"><img id="big" alt="照片大图"></div>
+ <div class="photoBar">
+  <button id="before" class="circle glass" aria-label="上一张"><svg><use href="#arrow"/></svg></button>
+  <span id="caption" aria-live="polite"></span>
+  <button id="after" class="circle glass" aria-label="下一张"><svg><use href="#arrow"/></svg></button>
+ </div>
+ <div id="thumbs"></div>
+</dialog>
+<noscript>请在浏览器中启用 JavaScript 阅读这本年册。</noscript>
+<script src="stories.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body></html>
