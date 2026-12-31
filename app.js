@@ -1,11 +1,13 @@
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s))
 const svg=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>'
-const photo=(id,small=false)=>{
-  const dir=small?'thumbs':'photos'
-  return window.embedded?.[dir]?.[id] || 'assets/'+dir+'/'+id+'.webp'
+const photo=(id,size='photos')=>{
+  if(size===true)size='thumbs'
+  if(size===false)size='photos'
+  return window.embedded?.[size]?.[id] || 'assets/'+size+'/'+id+'.webp'
 }
-const image=(id,small=false,lazy=false)=>'<img alt="'+photoNames[id]+'" draggable="false" decoding="async" '+(lazy?'loading="lazy" ':'')+'src="'+photo(id,small)+'">'
+const image=(id,small=false,lazy=false)=>'<img alt="'+photoNames[id]+'" draggable="false" decoding="async" '+(lazy?'loading="lazy" fetchpriority="low" ':'')+'src="'+photo(id,small)+'">'
+const printImage=(id,eager=false)=>'<img class="prog" alt="'+photoNames[id]+'" draggable="false" decoding="async" '+(eager?'fetchpriority="high"':'fetchpriority="low"')+' src="'+photo(id,'thumbs')+'" data-src="'+photo(id,'medium')+'">'
 const reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const main=$('#scroll'),last=chapters.length-1
 const indexDialog=$('#list'),lightbox=$('#light')
@@ -15,7 +17,7 @@ function printCard(id,label='',index=-1,tape=true,ratio=0){
   const style=ratio?' style="--ar:'+ratio+'"':''
   const caption=label?'<span class="cap'+(label.length>7?' long':'')+'">'+label+svg('heart')+'</span>':''
   return '<div class="print'+([51,53,17,'w41','w38',4].includes(id)?' wide':'')+'"'+style+'>'+
-    image(id,false,index>=0)+caption+(tape?'<span class="tape"></span>':'')+'</div>'
+    printImage(id,index<0)+caption+(tape?'<span class="tape"></span>':'')+'</div>'
 }
 const cover='<section class="cover" aria-label="年末手记封面"><div class="heading"><h1 class="num">2026</h1><i lang="en">Memories</i><small>那些普通又珍贵的日子</small></div>'+
   '<div class="pile">'+printCard(27,'再看一眼夜景',-1,false)+printCard(32,'满洲里的晴天',-1,false)+printCard('w40','十二月，下雪了')+'</div>'+
@@ -35,19 +37,38 @@ function chapter(c,i){
     '<div class="reveal">'+printCard(c.photos[0],c.note,i,true,c.aspect)+'</div>'+body+sign+foot+'</section>'
 }
 main.innerHTML=cover+'<div class="timeline">'+chapters.map(chapter).join('')+'</div>'
+const progIO=new IntersectionObserver(es=>{
+  for(const e of es){
+    if(!e.isIntersecting)continue
+    progIO.unobserve(e.target)
+    const img=e.target,full=new Image()
+    full.decoding='async'
+    full.onload=()=>{img.src=full.src;img.classList.add('done')}
+    full.src=img.dataset.src
+  }
+},{root:main,rootMargin:'160% 0px'})
+$$('img.prog').forEach(img=>progIO.observe(img))
 yearAudio.refresh()
-const entries=$$('.entry'),reveals=$$('.reveal'),coverEl=$('.cover'),scenes=$$('.scene')
+const entries=$$('.entry'),reveals=$$('.reveal'),coverEl=$('.cover'),scenes=$$('.scene'),headingEl=$('.heading'),pileEl=$('.pile'),meterEl=$('#meter i'),brandEl=$('#brand')
 let current=-2,layer=0,queued=false,positions=[],rects=[]
 function updateChapter(i){
   if(i===current)return
   current=i
   document.body.classList.toggle('inside',i>=0)
   const c=chapters[i]
-  $('#brand').innerHTML=i<0?svg('camera')+'年末手记':svg('up')+'<span class="date">'+(i===last?'年末手记<em>/</em>尾声':'2026<em>/</em>'+c.date)+'</span>'
-  $('#brand').setAttribute('aria-label',i<0?'打开年册目录':'返回封面')
-  layer=1-layer
-  scenes[layer].style.backgroundImage='url("'+photo(i<0?'w40':c.photos[0],true)+'")'
-  scenes.forEach((el,k)=>el.classList.toggle('on',layer===k))
+  brandEl.innerHTML=i<0?svg('camera')+'年末手记':svg('up')+'<span class="date">'+(i===last?'年末手记<em>/</em>尾声':'2026<em>/</em>'+c.date)+'</span>'
+  brandEl.setAttribute('aria-label',i<0?'打开年册目录':'返回封面')
+  const next=1-layer,bg=new Image()
+  bg.decoding='async'
+  bg.onload=()=>{
+    if(current!==i)return
+    scenes[next].style.backgroundImage='url("'+bg.src+'")'
+    layer=next
+    scenes.forEach((el,k)=>el.classList.toggle('on',layer===k))
+  }
+  bg.src=photo(i<0?'w40':c.photos[0],true)
+  const ahead=chapters[i+1]
+  if(ahead)new Image().src=photo(ahead.photos[0],true)
   yearAudio.enter(i===last)
 }
 function layout(){
@@ -66,17 +87,16 @@ function render(){
   let i=-1
   while(i<last&&positions[i+1]<=y+.42*h)i++
   updateChapter(i)
-  $('#meter i').style.transform='scaleX('+clamp(y/Math.max(1,main.scrollHeight-h))+')'
+  meterEl.style.transform='scaleX('+clamp(y/Math.max(1,main.scrollHeight-h))+')'
   if(reduce.matches)return
   coverEl.style.opacity=clamp(1-fraction*1.36)
-  $('.heading').style.translate='0 '+Math.min(125,y*.23)+'px'
-  $('.pile').style.translate='0 '+Math.min(175,y*.34)+'px'
-  $('#tint').style.transform='scale(1.09) translateY('+3.8*Math.sin(fraction*1.5)+'%)'
+  headingEl.style.translate='0 '+Math.min(125,y*.23)+'px'
+  pileEl.style.translate='0 '+Math.min(175,y*.34)+'px'
   for(const r of rects){
     if(r.top>y+h+50||r.bottom<y-50)continue
-    const a=clamp((y+h-r.top)/(.17*h)),b=clamp((r.bottom-y-.07*h)/(.18*h))
-    const shift=(b-a)*13
-    r.el.style.opacity=.08+.92*Math.min(a,b)
+    const a=clamp((y+h-r.top)/(.1*h)),b=clamp((r.bottom-y-.02*h)/(.1*h))
+    const shift=(b-a)*6
+    r.el.style.opacity=.45+.55*Math.min(a,b)
     r.el.style.translate='0 '+shift+'px'
     r.el.dataset.offset=shift
   }
@@ -92,7 +112,7 @@ main.addEventListener('scroll',schedule,{passive:true})
 window.addEventListener('resize',layout)
 new ResizeObserver(layout).observe($('.timeline'))
 reduce.addEventListener('change',()=>{
-  for(const e of [coverEl,$('.heading'),$('.pile'),...reveals]){
+  for(const e of [coverEl,headingEl,pileEl,...reveals]){
     e.style.opacity='';e.style.translate='';e.dataset.offset=0
   }
   layout()
@@ -125,6 +145,7 @@ function showPhoto(n){
   $$('#thumbs button').forEach((el,k)=>el.classList.toggle('active',at===k))
   $('#thumbs .active').scrollIntoView({inline:'center',block:'nearest'})
   if(!reduce.matches)$('#big').animate([{opacity:.4},{opacity:1}],{duration:230})
+  for(const d of [1,-1])new Image().src=photo(gallery[(at+d+gallery.length)%gallery.length])
 }
 $('#before').onclick=()=>showPhoto(at-1)
 $('#after').onclick=()=>showPhoto(at+1)
